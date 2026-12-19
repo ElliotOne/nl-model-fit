@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Results {{ run_id }}{% endblock %}
+{% block content %}
+{% include "partials/run_tabs.html" %}
+{% set rec = ev.recommendation %}
+
+<section class="hero {{ 'hero-none' if not rec.model_id }}">
+  <div class="hero-text">
+    {% if rec.model_id %}
+    {% set s = ev.summary(rec.model_id) %}
+    {% set chosen = ev.model(rec.model_id) %}
+    <p class="eyebrow">{{ ui.icon("star" if theme == "christmas" else "check") }} {{ w.recommended }}</p>
+    <h2 class="hero-figure">{{ chosen.label }}</h2>
+    <p>{{ rec.detail }}{% if rec.savings_vs_baseline is not none %} <strong>{{ rec.savings_vs_baseline|pct }} cheaper per case</strong> than {{ ev.model(rec.baseline_model_id).label }}, the baseline.{% endif %}</p>
+    <dl class="hero-stats">
+      <div><dt>{{ w.nice }} on every repetition</dt><dd>{{ s.pass_rate|pct }}</dd></div>
+      <div><dt>Consistency</dt><dd>{{ s.consistency|pct if s.consistency is not none else "n/a" }}</dd></div>
+      <div><dt>Cost per 1,000 cases</dt><dd>{{ s.cost_per_1k|money }}</dd></div>
+      <div><dt>p95 latency</dt><dd>{{ s.p95_ms|secs }}</dd></div>
+    </dl>
+    {% else %}
+    <p class="eyebrow">{{ ui.icon("cross") }} {{ w.no_recommendation }}</p>
+    <h2 class="hero-figure">Keep your current model</h2>
+    <p>{{ rec.detail }} The cards below show which rules each model missed.</p>
+    {% endif %}
+  </div>
+  {{ festive.scene("santa" if rec.model_id else "snowman", "hero") }}
+  <a class="btn btn-on-dark" href="/runs/{{ run_id }}/export">Decision record</a>
+</section>
+
+{% for cid, cal in ev.calibrations.items() %}
+<div class="notice {{ 'notice-ok' if cal.trusted else 'notice-info' }}" role="status">
+  {{ ui.icon("check" if cal.trusted else "info") }}
+  <div><strong>{{ w.judge }}: {{ "trusted" if cal.trusted else "advisory" }}.</strong> {{ cal.reason }}
+  {% if not cal.trusted %}<a href="/runs/{{ run_id }}/judge">Label some answers</a> to see how often it agrees with you.{% endif %}</div>
+</div>
+{% endfor %}
+
+<section class="card chart-card">
+  <div class="card-head">
+    <div>
+      <h2>Cost against quality</h2>
+      <p class="muted">Higher is better and further left is cheaper. The best choice is the filled marker furthest to the left. Costs are for new cases, without the discount for sending the same prompt again.</p>
+    </div>
+    <ul class="legend" aria-label="Legend">
+      <li><span class="key key-passed" aria-hidden="true"></span>{{ w.on_list }}</li>
+      <li><span class="key key-failed" aria-hidden="true"></span>{{ w.off_list }}</li>
+    </ul>
+  </div>
+  {{ chart }}
+  <details class="table-view">
+    <summary>Show the numbers</summary>
+    <table class="data compact">
+      <thead><tr><th scope="col">Model</th><th scope="col" class="num">{{ w.nice }}</th><th scope="col" class="num">Pass rate</th><th scope="col" class="num">Consistency</th><th scope="col" class="num">Cost per 1,000 cases</th><th scope="col" class="num">p50 latency</th><th scope="col" class="num">p95 latency</th><th scope="col">Gate</th></tr></thead>
+      <tbody>
+      {% for s in ev.summaries %}
+        <tr><td>{{ s.label }}</td><td class="num">{{ s.nice }} / {{ s.cases }}</td><td class="num">{{ s.pass_rate|pct }}</td><td class="num">{{ s.consistency|pct if s.consistency is not none else "n/a" }}</td><td class="num">{{ s.cost_per_1k|money }}</td><td class="num">{{ s.p50_ms|secs }}</td><td class="num">{{ s.p95_ms|secs }}</td><td>{{ w.on_list if s.on_nice_list else w.off_list }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</section>
+
+<section class="model-grid" aria-label="Models">
+  {% for s in cards %}
+  <article class="model-card {{ 'is-nice' if s.on_nice_list else 'is-naughty' }}{{ ' is-top' if s.model_id == rec.model_id }}">
+    <header>
+      <h3>{{ s.label }}</h3>
+      <code class="small">{{ s.deployment }}</code>
+      <span class="list-badge {{ 'list-nice' if s.on_nice_list else 'list-naughty' }}">{{ ui.icon(("star" if theme == "christmas" else "check") if s.on_nice_list else "cross") }}{{ w.on_list if s.on_nice_list else w.off_list }}</span>
+    </header>
+    {{ ui.counts_bar(s) }}
+    <ul class="count-legend">
+      <li>{{ ui.verdict("nice", True) }} {{ s.nice }}</li>
+      <li>{{ ui.verdict("naughty", True) }} {{ s.naughty }}</li>
+      <li>{{ ui.verdict("checked_twice", True) }} {{ s.checked_twice }}</li>
+      <li>{{ ui.verdict("error", True) }} {{ s.error_cases }}</li>
+    </ul>
+    <dl class="metrics">
+      <div><dt>Per 1,000 cases</dt><dd>{{ s.cost_per_1k|money }}</dd></div>
+      <div><dt>p95 latency</dt><dd>{{ s.p95_ms|secs }}</dd></div>
+      <div><dt>Failed calls</dt><dd>{{ s.error_calls }}</dd></div>
+    </dl>
+    {% if s.blocked_calls %}<p class="small muted">{{ ui.icon("info") }} {{ s.blocked_calls }} call{{ "s" if s.blocked_calls != 1 }} blocked by the content filter.</p>{% endif %}
+    <ul class="rules">{% for r in s.rules %}{{ ui.rule_row(r) }}{% endfor %}</ul>
+    {% if s.check_failures %}
+    <details>
+      <summary>Which checks failed, and how often</summary>
+      <ul class="small plain">
+        {% for cid, n in s.check_failures|dictsort(by="value", reverse=true) %}<li>{{ check_labels.get(cid, cid) }}: {{ n }} time{{ "s" if n != 1 }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section class="card card-flush">
+  <div class="card-head pad">
+    <div>
+      <h2>Every case</h2>
+      <p class="muted">Open a case to see every answer and why it passed or failed. {{ w.checked_twice }} means it passed on some repetitions and failed on others. {{ w.error }} means there was no answer to grade.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Show cases">
+      {% for key, label in [("all", "All"), ("trouble", "Not " ~ w.nice ~ " for every model"), ("split", "Models disagree"), ("critical", "Critical")] %}
+      <a class="chip {{ 'chip-on' if show == key }}" href="?show={{ key }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="matrix-scroll">
+  <table class="data matrix">
+    <thead><tr><th scope="col">Case</th>{% for m in ev.manifest.models %}<th scope="col">{{ m.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for case, cells, critical in rows %}
+      <tr>
+        <th scope="row"><a href="/runs/{{ run_id }}/cases/{{ case.id }}">{{ case.id }}</a>{% if critical %} <span class="badge badge-critical">critical</span>{% endif %}</th>
+        {% for cell in cells %}
+        <td>{% if cell %}<a class="cell-link" href="/runs/{{ run_id }}/cases/{{ case.id }}#m-{{ cell.model_id }}">{{ ui.verdict(cell.verdict) }}</a>{% else %}—{% endif %}</td>
+        {% endfor %}
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ ev.manifest.models|length + 1 }}" class="muted">No cases match this filter.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Task{% endblock %}
+{% block content %}
+<section class="page-head">
+  {{ festive.scene("tree") }}
+  <p class="eyebrow">Task</p>
+  <h1>{{ task.name }}</h1>
+  {% if task.description %}<p class="lede">{{ task.description }}</p>{% endif %}
+</section>
+{% if saved %}<div class="notice notice-ok" role="status">{{ ui.icon("check") }}<div>Saved <code>task.json</code>. New runs will use it. If you have saved a gate file, run Model Fit again to renew it.</div></div>{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Gate rules</h2>
+    <p class="muted">A model must meet every rule here to be recommended.</p>
+    <ul class="facts">
+      <li><span>Repetitions per case</span><strong>{{ task.gate.repetitions }}</strong></li>
+      <li><span>Minimum pass rate</span><strong>{{ task.gate.min_pass_rate|pct }}</strong></li>
+      <li><span>Critical cases that may fail</span><strong>{{ task.gate.max_critical_failures }}</strong></li>
+      <li><span>Minimum consistency</span><strong>{{ task.gate.min_consistency|pct }}</strong></li>
+      <li><span>Maximum error rate</span><strong>{{ task.gate.max_error_rate|pct }}</strong></li>
+      <li><span>Maximum p95 latency (95% of calls are faster)</span><strong>{% if task.gate.max_p95_latency_ms %}{{ task.gate.max_p95_latency_ms|secs }}{% else %}No limit{% endif %}</strong></li>
+      <li><span>{{ w.judge }} trusted after</span><strong>{{ task.gate.judge_min_labels }} labels, {{ task.gate.judge_min_agreement|pct }} agreement</strong></li>
+      <li><span>Baseline to compare costs with</span><strong>{{ task.baseline_model or "None" }}</strong></li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Checks</h2>
+    <table class="data">
+      <thead><tr><th scope="col">Check</th><th scope="col">How it checks</th><th scope="col">Field</th><th scope="col">Applies when</th></tr></thead>
+      <tbody>
+      {% for c in task.checks %}
+        <tr>
+          <td><strong>{{ c.label }}</strong><br><code class="muted">{{ c.id }}</code></td>
+          <td><span class="badge {{ 'badge-judge' if c.type == 'judge' }}">{{ w.judge if c.type == "judge" else check_types.get(c.type, c.type) }}</span></td>
+          <td>{% if c.field %}<code>{{ c.field }}</code>{% else %}Whole answer{% endif %}</td>
+          <td>{% if c.when %}<code>{{ c.when.expected }}</code> is <code>{{ c.when.equals|tojson }}</code>{% else %}Always{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Prompt</h2>
+  <h3>System</h3>
+  <pre class="code wrap-text">{{ task.prompt.system }}</pre>
+  <h3>User</h3>
+  <pre class="code wrap-text">{{ task.prompt.user }}</pre>
+  <details>
+    <summary>Output format (JSON Schema)</summary>
+    <pre class="code">{{ task.output_schema|tojson(indent=2) }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Edit task.json</h2>
+  <p class="muted">Model Fit checks the file before saving it, and tells you what to fix if something is wrong.</p>
+  {% if error %}<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div>{{ error }}</div></div>{% endif %}
+  <form method="post" action="/task">
+    <label class="sr-only" for="task-body">task.json</label>
+    <textarea id="task-body" name="body" class="editor" rows="24" spellcheck="false">{{ raw }}</textarea>
+    <div class="actions"><button class="btn btn-primary" type="submit">Save</button></div>
+  </form>
+</section>
+{% endblock %}

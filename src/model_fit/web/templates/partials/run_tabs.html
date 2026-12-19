@@ -1,0 +1,23 @@
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% set m = ev.manifest %}
+<section class="page-head">
+  {% if request.url.path.endswith("/judge") %}{{ festive.scene("elf") }}{% elif request.url.path.endswith("/export") %}{{ festive.scene("gifts") }}{% endif %}
+  <p class="eyebrow">Run {{ m.run_id }} · {{ m.created_at[:16]|replace("T", " ") }} UTC</p>
+  <h1>{{ m.task.name }}</h1>
+  <p class="lede">{{ m.models|length }} model{{ "s" if m.models|length != 1 }} answered {{ m.cases|length }} cases, {{ m.repetitions }} time{{ "s" if m.repetitions != 1 }} each. This run cost {{ (ev.candidate_spend + ev.judge_spend)|money }}.{% if m.note %} {{ m.note }}{% endif %}</p>
+</section>
+<nav class="tabs" aria-label="Run">
+  {% set here = request.url.path %}
+  <a href="/runs/{{ m.run_id }}" {% if here == "/runs/" ~ m.run_id %}aria-current="page"{% endif %}>Results</a>
+  {% if m.task.judge_checks() %}<a href="/runs/{{ m.run_id }}/judge" {% if here.endswith("/judge") %}aria-current="page"{% endif %}>{{ w.judge }}</a>{% endif %}
+  <a href="/runs/{{ m.run_id }}/export" {% if here.endswith("/export") %}aria-current="page"{% endif %}>Decision and gate</a>
+</nav>
+{% if m.status != "complete" %}
+<div class="notice notice-warn" role="status">{{ ui.icon("warn") }}<div>
+  {% if m.status == "running" %}This run has not finished. These are the results so far.
+  {% elif m.status == "stopped" %}This run was stopped early. Models with missing calls fail the "complete run" rule.
+  {% elif m.status == "budget_reached" %}This run reached its budget of {{ m.budget_usd|money }}. Models with missing calls fail the "complete run" rule.
+  {% else %}This run failed: {{ m.note }}{% endif %}
+</div></div>
+{% endif %}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "Frostline Gifts returns triage",
+  "decision": "approved",
+  "model_id": "gpt-6-luna",
+  "deployment": "gpt-6-luna",
+  "label": "GPT-6 Luna",
+  "reason": "GPT-6 Luna met every rule at the lowest cost per case, ahead of 2 other models that also passed.",
+  "task_hash": "fb66440677ef761e7b275ccebbef42589910bb1a87745efd85849507f4514635",
+  "prompt_hash": "9c2c1da1d294f45b8bd616ed2644c7aedb698eeb80fe6acc2ffa8e01be3d2a06",
+  "dataset_hash": "054457cb39b0a17a6085b7decae34eeccec74f1b5b1367f933830ad7b7062cc7",
+  "labels_hash": "6ae389df6da07696652d5e2308e60fc9408f97c1921e6aba874ead8068b5e39e",
+  "source_run": "20261218T214250Z-6716",
+  "decided_at": "2026-12-19T04:53:43Z",
+  "repetitions": 3,
+  "rules": {
+    "repetitions": 3,
+    "min_pass_rate": 0.9,
+    "max_critical_failures": 0,
+    "min_consistency": 0.9,
+    "max_error_rate": 0.02,
+    "max_p95_latency_ms": null,
+    "critical_tag": "critical",
+    "judge_min_labels": 10,
+    "judge_min_agreement": 0.8
+  },
+  "judge": {
+    "reply_quality": {
+      "trusted": true,
+      "compared": 10,
+      "agreement": 1.0
+    }
+  },
+  "evidence": {
+    "pass_rate": 0.9523809523809523,
+    "consistency": 0.9523809523809523,
+    "critical_failures": 0,
+    "error_rate": 0.0,
+    "p95_ms": 3445.4650999978185,
+    "cost_per_1k_cases": 0.20571626016260164
+  }
+}

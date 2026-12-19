@@ -1,0 +1,2 @@
+{% import "macros.html" as ui with context %}
+{% if ok %}<span class="cs cs-pass">{{ ui.icon("check") }}<span>Ready, {{ detail }}</span></span>{% else %}<span class="cs cs-fail">{{ ui.icon("cross") }}<span>{{ detail }}</span></span>{% endif %}

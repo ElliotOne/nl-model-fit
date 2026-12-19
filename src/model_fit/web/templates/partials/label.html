@@ -1,0 +1,17 @@
+{% import "macros.html" as ui with context %}
+<form class="label-form" hx-post="/labels" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="target" value="{{ target }}">
+  <input type="hidden" name="check_id" value="{{ check_id }}">
+  <input type="hidden" name="case_id" value="{{ case_id }}">
+  <input type="hidden" name="model_id" value="{{ model_id }}">
+  <input type="hidden" name="judge_verdict" value="{{ judge_verdict or '' }}">
+  {% if judge_reason %}<input type="hidden" name="judge_reason" value="{{ judge_reason }}">{% endif %}
+  <span class="small">Your label:</span>
+  <button class="btn btn-small label-btn{{ ' is-on' if current == 'nice' }}" name="verdict" value="nice" aria-pressed="{{ 'true' if current == 'nice' else 'false' }}">{{ ui.verdict_icon("nice") }}{{ vw("nice") }}</button>
+  <button class="btn btn-small label-btn{{ ' is-on' if current == 'naughty' }}" name="verdict" value="naughty" aria-pressed="{{ 'true' if current == 'naughty' else 'false' }}">{{ ui.verdict_icon("naughty") }}{{ vw("naughty") }}</button>
+  {% if current %}<button class="btn btn-small btn-ghost" name="verdict" value="clear">Clear</button>{% endif %}
+  {% if current and judge_verdict %}
+  <span class="small agree {{ 'agree-yes' if current == judge_verdict else 'agree-no' }}">{{ ui.icon("check" if current == judge_verdict else "cross") }}{{ "Agrees with the judge" if current == judge_verdict else "Disagrees with the judge" }}</span>
+  {% if judge_reason %}<p class="judge-reveal small">{{ w.judge }} said {{ ui.verdict(judge_verdict, True) }} <span class="muted">{{ judge_reason }}</span></p>{% endif %}
+  {% endif %}
+</form>

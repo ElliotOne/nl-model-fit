@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ w.judge }} {{ run_id }}{% endblock %}
+{% block content %}
+{% include "partials/run_tabs.html" %}
+{% set gate = ev.manifest.task.gate %}
+
+<section class="card">
+  <h2>Can the {{ w.judge }} be trusted?</h2>
+  <p>The judge is an AI model that grades the text that code cannot check. It can be wrong, so its verdicts start as <strong>advisory</strong>: you can see them, but they change nothing. They count only after you have labelled at least {{ gate.judge_min_labels }} answers yourself and the judge agrees with you on at least {{ gate.judge_min_agreement|pct }} of them.</p>
+  {% for cid, cal in ev.calibrations.items() %}
+  <div class="calibration">
+    <h3>{{ check_labels.get(cid, cid) }} {% if cal.trusted %}<span class="list-badge list-nice">{{ ui.icon("check") }}Trusted</span>{% else %}<span class="list-badge list-advisory">{{ ui.icon("info") }}Advisory</span>{% endif %}</h3>
+    <div class="meter-row">
+      <div class="meter-head"><span>Labels compared</span><strong>{{ cal.compared }} of {{ gate.judge_min_labels }} needed</strong></div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{ gate.judge_min_labels }}" aria-valuenow="{{ [cal.compared, gate.judge_min_labels]|min }}" aria-label="Labels compared"><span style="width: {{ '%.0f'|format(([cal.compared, gate.judge_min_labels]|min) / gate.judge_min_labels * 100) }}%"></span></div>
+    </div>
+    <ul class="facts facts-inline">
+      <li><span>Agreement</span><strong>{{ cal.agreement|pct if cal.agreement is not none else "n/a" }}</strong></li>
+      <li><span>Cohen's kappa</span><strong>{{ "%.2f"|format(cal.kappa) if cal.kappa is not none else "n/a" }}</strong></li>
+      <li><span>Your labels</span><strong>{{ cal.labelled }}</strong></li>
+    </ul>
+    <p class="muted">{{ cal.reason }} Cohen's kappa allows for lucky agreement: near 0 means the judge does no better than chance, and 1 means it always agrees with you.</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card how-to">
+  <h2>How to label</h2>
+  <ol class="steps">
+    <li>For each answer below, read the input and the <strong>correct decision</strong>. Code has already checked the decision, so you are grading only the reply text.</li>
+    <li>Compare the reply with the rubric below.</li>
+    <li>Click <strong>{{ vw("nice") }}</strong> if the reply meets every rubric point. Click <strong>{{ vw("naughty") }}</strong> if it breaks any one of them.</li>
+    <li>The judge's verdict appears only after you click, so it cannot influence you. To change your label, click the other button or Clear.</li>
+    <li>Label at least {{ gate.judge_min_labels }}. Answers from different models are mixed together, so work through them in order. Reload the page to update the numbers above.</li>
+  </ol>
+  <p class="small muted">Your labels are saved in <code>labels.json</code>. If a later run gives exactly the same reply, its label is reused.</p>
+  <details class="policy">
+    <summary>The instructions the model followed</summary>
+    <pre class="code wrap-text">{{ system_prompt }}</pre>
+  </details>
+</section>
+
+<div class="filters" role="group" aria-label="Show">
+  {% for key, label in [("unlabelled", "Not labelled yet"), ("labelled", "Labelled by you"), ("disagree", "You disagree with the judge"), ("all", "All answers")] %}
+  <a class="chip {{ 'chip-on' if filter == key }}" href="?filter={{ key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% for check in ev.manifest.task.judge_checks() %}
+<section class="card">
+  <h2>Answers to label: {{ check.label }}</h2>
+  <div class="rubric-box">
+    <p class="case-section-title">Rubric</p>
+    <p class="rubric">{{ check.rubric }}</p>
+  </div>
+  {% set items = queue.get(check.id, []) %}
+  {% if not items %}
+  <p class="muted">Nothing to show here. {% if filter == "unlabelled" %}You have labelled every answer in this run.{% elif filter == "labelled" %}You have not labelled any answers in this run yet.{% endif %}</p>
+  {% endif %}
+  <ol class="label-queue">
+    {% for it in items %}
+    <li class="label-item">
+      <div class="label-meta"><span class="label-number">{{ loop.index }}</span> <a href="/runs/{{ run_id }}/cases/{{ it.case.id }}#m-{{ it.model.id }}">{{ it.case.id }}</a> · {{ it.model.label }}</div>
+      <div class="label-context">
+        <section>
+          <p class="case-section-title">Input</p>
+          {% for name, value in it.case.input.items() %}
+          {% set view = value|input_view %}
+          {% if view.kind == "block" %}
+          <details class="input-more"><summary><code>{{ name }}</code></summary><pre class="code">{{ view.text }}</pre></details>
+          {% else %}
+          <div class="input-field"><code class="input-name">{{ name }}</code>{{ ui.input_value(value) }}</div>
+          {% endif %}
+          {% endfor %}
+        </section>
+        <section>
+          <p class="case-section-title">Correct decision</p>
+          <table class="data compact expected-table">
+            <tbody>{% for k, v in it.decision.items() %}<tr><th scope="row"><code>{{ k }}</code></th><td><code>{{ v|tojson }}</code></td></tr>{% endfor %}</tbody>
+          </table>
+          {% if it.case.facts %}
+          <details class="case-facts"><summary>Facts behind the decision</summary><pre class="code">{{ it.case.facts|tojson(indent=2) }}</pre></details>
+          {% endif %}
+        </section>
+      </div>
+      <p class="case-section-title">Reply to grade</p>
+      <blockquote class="answer">{{ it.value if it.value is string else it.value|tojson }}</blockquote>
+      {% with target=it.target, check_id=check.id, case_id=it.case.id, model_id=it.model.id, current=(it.label.verdict if it.label else none), judge_verdict=it.judge.verdict, judge_reason=it.judge.reason %}
+      {% include "partials/label.html" %}
+      {% endwith %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% endblock %}

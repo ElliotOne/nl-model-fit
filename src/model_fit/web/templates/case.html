@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ case.id }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/runs/{{ run_id }}">Run {{ run_id }}</a> <span aria-hidden="true">/</span> <span>{{ case.id }}</span>
+  <span class="crumbs-pager">
+    {% if prev_id %}<a class="btn btn-small" href="/runs/{{ run_id }}/cases/{{ prev_id }}">Previous</a>{% endif %}
+    {% if next_id %}<a class="btn btn-small" href="/runs/{{ run_id }}/cases/{{ next_id }}">Next</a>{% endif %}
+  </span>
+</nav>
+<section class="page-head">
+  <p class="eyebrow">Case</p>
+  <h1>{{ case.id }}</h1>
+  <div class="tags">{% for t in case.tags %}<span class="badge{{ ' badge-critical' if t == ev.manifest.task.gate.critical_tag }}">{{ t }}</span>{% endfor %}</div>
+  {% if case.notes %}<p class="lede">{{ case.notes }}</p>{% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Input</h2>
+    {% for k, v in case.input.items() %}
+    <div class="input-field">
+      <code class="input-name">{{ k }}</code>
+      {{ ui.input_value(v) }}
+    </div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h2>Expected</h2>
+    <table class="data compact expected-table">
+      <tbody>{% for k, v in case.expected.items() %}<tr><th scope="row"><code>{{ k }}</code></th><td><code>{{ v|tojson }}</code></td></tr>{% endfor %}</tbody>
+    </table>
+    {% if case.facts %}
+    <details><summary>Facts behind the expected answer</summary><pre class="code">{{ case.facts|tojson(indent=2) }}</pre></details>
+    {% endif %}
+  </section>
+</div>
+
+{% for model, cell in cells %}
+<section class="card model-case" id="m-{{ model.id }}">
+  <div class="card-head">
+    <div><h2>{{ model.label }}</h2><code class="small">{{ model.deployment }}</code></div>
+    {% if cell %}{{ ui.verdict(cell.verdict) }}{% endif %}
+  </div>
+  {% if not cell or not cell.reps %}
+  <p class="muted">No calls recorded for this model.</p>
+  {% else %}
+  <div class="reps">
+    {% for rep in cell.reps %}
+    <article class="rep">
+      <header class="rep-head">
+        <h3>Repetition {{ rep.call.rep }}</h3>
+        <span class="small muted">{% if rep.call.cache_hit %}Saved reply · {% endif %}{{ rep.call.latency_ms|secs }} · {{ rep.call.usage.input_tokens }} tokens in, {{ rep.call.usage.output_tokens }} out · {{ rep.call.cost_usd|money }}</span>
+      </header>
+      {% if rep.call.status == "blocked" %}
+      <div class="notice notice-info">{{ ui.icon("info") }}<div><strong>Blocked by the content filter.</strong> There is no answer to grade.</div></div>
+      <ul class="check-list">
+        {% for o in rep.checks %}<li class="check-item check-{{ o.status }}">{{ ui.check_status(o.status) }}<span class="check-label">{{ o.label }}</span><span class="check-detail">{{ o.detail }}</span></li>{% endfor %}
+      </ul>
+      {% elif rep.call.status != "ok" %}
+      <div class="notice notice-error">{{ ui.icon("warn") }}<div><strong>{{ vw("error") }}.</strong> {{ rep.call.error }}{% if rep.call.attempts %} ({{ rep.call.attempts }} attempts){% endif %}</div></div>
+      {% else %}
+      {% if rep.call.error %}<div class="notice notice-warn">{{ ui.icon("warn") }}<div>{{ rep.call.error }}</div></div>{% endif %}
+      <ul class="check-list">
+        {% for o in rep.checks if o.status != "not_applicable" %}
+        <li class="check-item check-{{ o.status }}">
+          {{ ui.check_status(o.status) }}
+          <span class="check-label">{{ o.label }}</span>
+          <span class="check-detail">{{ o.detail }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% for check in judge_checks %}
+      {% set judged = rep.judged.get(check.id) %}
+      {% if judged %}
+      <div class="judge-box">
+        {% set judged_value = rep.parsed.get(check.field) if rep.parsed else none %}
+        <p class="small muted"><code>{{ check.field }}</code></p>
+        <blockquote class="answer">{{ judged_value if judged_value is string else judged_value|tojson }}</blockquote>
+        <p class="small"><strong>{{ w.judge }}</strong>: {{ ui.verdict(judged.verdict, True) }}{% if not ev.judge_trust.get(check.id) %} <span class="muted">(advisory: does not change the result)</span>{% endif %}</p>
+        {% set label = labels.get(judged.target_hash) %}
+        <div id="label-{{ judged.target_hash[:16] }}">
+          {% with target=judged.target_hash, check_id=check.id, case_id=case.id, model_id=model.id, current=(label.verdict if label else none), judge_verdict=judged.verdict %}
+          {% include "partials/label.html" %}
+          {% endwith %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+      <details>
+        <summary>Full answer (JSON)</summary>
+        <pre class="code">{{ rep.call.output_text|pretty }}</pre>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

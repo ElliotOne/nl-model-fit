@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Cases{% endblock %}
+{% block content %}
+<section class="page-head">
+  {{ festive.scene("gifts") }}
+  <p class="eyebrow">Cases</p>
+  <h1>{{ total }} cases</h1>
+  <p class="lede">Each case is an input and the answer you expect. A model must pass the ones tagged <code>{{ task.gate.critical_tag }}</code> every time to be recommended.</p>
+</section>
+{% if message %}<div class="notice notice-ok" role="status">{{ ui.icon("check") }}<div>{{ message }}</div></div>{% endif %}
+{% for e in errors %}<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div>{{ e }}</div></div>{% endfor %}
+
+<div class="filters" role="group" aria-label="Filter by tag">
+  <a class="chip {{ 'chip-on' if not tag }}" href="/cases">All</a>
+  {% for t in tags %}<a class="chip {{ 'chip-on' if tag == t }}{{ ' chip-critical' if t == task.gate.critical_tag }}" href="/cases?tag={{ t|urlencode }}">{{ t }}</a>{% endfor %}
+</div>
+
+{% if tag %}<p class="muted small case-count">Showing {{ cases|length }} of {{ total }} cases tagged <code>{{ tag }}</code>.</p>{% endif %}
+
+<div class="case-list">
+{% for c in cases %}
+  <article class="card case-card" id="case-{{ c.id }}" aria-labelledby="case-{{ c.id }}-title">
+    <header class="case-card-head">
+      <h2 id="case-{{ c.id }}-title">{{ c.id }}</h2>
+      <div class="tags">{% for t in c.tags %}<span class="badge{{ ' badge-critical' if t == task.gate.critical_tag }}">{{ t }}</span>{% endfor %}</div>
+    </header>
+    {% if c.notes %}<p class="case-note">{{ c.notes }}</p>{% endif %}
+    <div class="case-body">
+      <section class="case-inputs" aria-label="Input">
+        <h3 class="case-section-title">Input</h3>
+        {% for k, v in c.input.items() %}
+        <div class="input-field">
+          <code class="input-name">{{ k }}</code>
+          {{ ui.input_value(v) }}
+        </div>
+        {% endfor %}
+      </section>
+      <section class="case-expected" aria-label="Expected">
+        <h3 class="case-section-title">Expected</h3>
+        <table class="data compact expected-table">
+          <tbody>{% for k, v in c.expected.items() %}<tr><th scope="row"><code>{{ k }}</code></th><td><code>{{ v|tojson }}</code></td></tr>{% endfor %}</tbody>
+        </table>
+        {% if c.facts %}
+        <details class="case-facts"><summary>Facts behind the expected answer</summary><pre class="code">{{ c.facts|tojson(indent=2) }}</pre></details>
+        {% endif %}
+      </section>
+    </div>
+  </article>
+{% else %}
+  <section class="card"><p class="muted">No cases yet. Import a CSV or JSONL file below.</p></section>
+{% endfor %}
+</div>
+
+<section class="card">
+  <h2>Import cases</h2>
+  <p class="muted"><strong>JSONL:</strong> one case per line, with <code>{"id", "input", "expected", "tags"}</code>. <strong>CSV:</strong> columns <code>id</code>, <code>tags</code> (separated by <code>;</code>), <code>notes</code>, <code>input.&lt;name&gt;</code> and <code>expected.&lt;name&gt;</code>. If any row has a mistake, nothing is imported.</p>
+  <form method="post" action="/cases/import" enctype="multipart/form-data" class="form-row">
+    <label class="field">File <input type="file" name="file" accept=".csv,.jsonl,.json,.txt" required></label>
+    <fieldset class="field inline">
+      <legend>Existing cases</legend>
+      <label><input type="radio" name="mode" value="append" checked> Keep them and add these</label>
+      <label><input type="radio" name="mode" value="replace"> Replace them</label>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Import</button>
+  </form>
+</section>
+{% endblock %}

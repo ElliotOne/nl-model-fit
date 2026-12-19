@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+{% for problem in problems %}
+<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div><strong>Model Fit could not read this workspace.</strong> {{ problem }}</div></div>
+{% endfor %}
+
+{% if task %}
+<section class="page-head">
+  <p class="eyebrow">Task</p>
+  <h1>{{ task.name }}</h1>
+  {% if task.description %}<p class="lede">{{ task.description }}</p>{% endif %}
+</section>
+
+<section class="kpis" aria-label="Workspace at a glance">
+  <a class="kpi" href="/cases">
+    <span class="kpi-label">Cases</span>
+    <span class="kpi-value">{{ cases|length }}</span>
+    <span class="kpi-note">{{ critical }} tagged critical</span>
+  </a>
+  <a class="kpi" href="/models">
+    <span class="kpi-label">Models</span>
+    <span class="kpi-value">{{ config.models|length if config else 0 }}</span>
+    <span class="kpi-note">{% if config and config.judge %}{{ w.judge }}: {{ config.get(config.judge.model).label }}{% else %}No judge configured{% endif %}</span>
+  </a>
+  <a class="kpi" href="/runs">
+    <span class="kpi-label">Runs</span>
+    <span class="kpi-value">{{ runs|length }}</span>
+    <span class="kpi-note">{% if runs %}Latest {{ runs[0].created_at[:10] }}{% else %}None yet{% endif %}</span>
+  </a>
+  <div class="kpi">
+    <span class="kpi-label">CI gate</span>
+    {% if not gate_saved %}
+    <span class="kpi-value kpi-gate">Not saved yet</span>
+    <span class="kpi-note">After a run, save a gate file so CI can check your model choice.</span>
+    {% elif gate %}
+    <span class="kpi-value kpi-gate gate-{{ gate.status }}">{{ ui.icon("check" if gate.status == "pass" else ("repeat" if gate.status == "stale" else "cross")) }}{{ {"pass": "Approved", "fail": "Not approved", "stale": "Stale"}[gate.status] }}</span>
+    <span class="kpi-note">{{ gate.messages[0] }}</span>
+    {% endif %}
+  </div>
+</section>
+
+{% if latest %}
+{% set rec = latest.recommendation %}
+<section class="hero {{ 'hero-none' if not rec.model_id }}">
+  <div class="hero-text">
+    <p class="eyebrow">{{ w.recommended if rec.model_id else w.no_recommendation }} · latest run</p>
+    {% if rec.model_id %}
+    {% set s = latest.summary(rec.model_id) %}
+    <h2 class="hero-figure">{{ rec.headline }}</h2>
+    <p>{{ rec.detail }}{% if rec.savings_vs_baseline is not none %} {{ rec.savings_vs_baseline|pct }} cheaper per case than {{ latest.model(rec.baseline_model_id).label }}.{% endif %}</p>
+    <dl class="hero-stats">
+      <div><dt>{{ w.nice }} on every repetition</dt><dd>{{ s.pass_rate|pct }}</dd></div>
+      <div><dt>Cost per 1,000 cases</dt><dd>{{ s.cost_per_1k|money }}</dd></div>
+      <div><dt>p95 latency</dt><dd>{{ s.p95_ms|secs }}</dd></div>
+    </dl>
+    {% else %}
+    <h2 class="hero-figure">{{ w.no_recommendation }}</h2>
+    <p>{{ rec.detail }}</p>
+    {% endif %}
+  </div>
+  {{ festive.scene("santa" if rec.model_id else "snowman", "hero") }}
+  <a class="btn btn-primary" href="/runs/{{ latest.manifest.run_id }}">See the results</a>
+</section>
+{% else %}
+<section class="hero hero-empty">
+  <div class="hero-text">
+    <p class="eyebrow">No runs yet</p>
+    <h2 class="hero-figure">Find your cheapest good model</h2>
+    <p>Every model answers every case a few times. Model Fit then recommends the cheapest one that meets every rule.</p>
+  </div>
+  {{ festive.scene("santa", "hero") }}
+  <a class="btn btn-primary" href="/runs/new">Start the first run</a>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="card">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><strong>Task.</strong> The prompt, the output format, and the checks and rules an answer must meet.</li>
+    <li><strong>Cases.</strong> Example inputs with the answers you expect. Tag the ones a model must never get wrong as <code>critical</code>.</li>
+    <li><strong>Models.</strong> Your Microsoft Foundry deployments, each with its list price.</li>
+    <li><strong>Run.</strong> Every model answers every case several times. A case is {{ w.nice }} only if every repetition passes.</li>
+    <li><strong>{{ w.judge }}.</strong> An AI model grades the text that code cannot check. Its verdicts count only once it agrees with enough of your own labels.</li>
+    <li><strong>Decision.</strong> The cheapest model that meets every gate rule, with a record for reviewers and a gate file for CI.</li>
+  </ol>
+</section>
+{% endblock %}

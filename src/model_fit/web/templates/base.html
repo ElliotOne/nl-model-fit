@@ -1,0 +1,52 @@
+{% import "festive.html" as festive with context %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Model Fit{% endblock %} · Model Fit</title>
+  <link rel="stylesheet" href="/static/app.css?v={{ css_version }}">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/vendor/htmx-2.0.11.min.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    {% if theme == "christmas" %}<div class="snow" aria-hidden="true"></div>{% endif %}
+    <div class="wrap masthead-row">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          {% if theme == "christmas" %}
+          <path d="M12 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 14.4 7 17.2l1.2-5.6L4 7.8l5.6-.6z"/>
+          {% else %}
+          <path d="M4 18l5-6 4 3 7-9" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          {% endif %}
+        </svg>
+        <span class="brand-name">Model Fit</span>
+      </a>
+      <p class="tagline">{{ w.tagline }}</p>
+      <form method="post" action="/theme" class="theme-switch">
+        <button type="submit" class="btn btn-on-dark">{{ w.theme_switch }}</button>
+      </form>
+    </div>
+    <nav class="wrap nav" aria-label="Main">
+      {{ festive.scene("sleigh", "sky") }}
+      {% set here = request.url.path %}
+      <a href="/" {% if here == "/" %}aria-current="page"{% endif %}>Overview</a>
+      <a href="/task" {% if here.startswith("/task") %}aria-current="page"{% endif %}>Task</a>
+      <a href="/cases" {% if here.startswith("/cases") %}aria-current="page"{% endif %}>Cases</a>
+      <a href="/models" {% if here.startswith("/models") %}aria-current="page"{% endif %}>Models</a>
+      <a href="/runs" {% if here.startswith("/runs") and here != "/runs/new" %}aria-current="page"{% endif %}>Runs</a>
+      <a href="/runs/new" class="nav-cta" {% if here == "/runs/new" %}aria-current="page"{% endif %}>New run</a>
+      {% if active_run %}<a href="/runs/{{ active_run }}/live" class="nav-live"><span class="pulse" aria-hidden="true"></span>Run in progress</a>{% endif %}
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  {{ festive.footer_scene() }}
+  <footer class="wrap footer">
+    <span>Workspace <code>{{ workspace_name }}</code></span>
+    <span>Model Fit {{ version }} · MIT licence · runs locally, calls only your Microsoft Foundry endpoint</span>
+  </footer>
+</body>
+</html>

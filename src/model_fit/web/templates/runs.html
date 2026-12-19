@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<section class="page-head">
+  {{ festive.scene("sleigh") }}
+  <p class="eyebrow">Runs</p>
+  <h1>{{ rows|length }} run{{ "s" if rows|length != 1 }}</h1>
+  <p class="lede">Each run keeps a copy of the task, cases, models and prices it used, so you can still understand it after you change them.</p>
+</section>
+<section class="card card-flush">
+  <table class="data">
+    <thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Size</th><th scope="col" class="num">Spent</th><th scope="col">{{ w.recommended }}</th><th scope="col">Note</th></tr></thead>
+    <tbody>
+    {% for m, rec in rows %}
+      <tr>
+        <td><a href="/runs/{{ m.run_id }}">{{ m.run_id }}</a><br><span class="small muted">{{ m.created_at[:16]|replace("T", " ") }} UTC</span></td>
+        <td><span class="badge status-{{ m.status }}">{{ {"complete": "Complete", "running": "Running", "stopped": "Stopped", "budget_reached": "Budget reached", "failed": "Failed"}.get(m.status, m.status) }}</span></td>
+        <td class="small">{{ m.models|length }} model{{ "s" if m.models|length != 1 }}, {{ m.cases|length }} cases, {{ m.repetitions }} time{{ "s" if m.repetitions != 1 }} each</td>
+        <td class="num">{{ m.spend_usd|money }}</td>
+        <td>{% if rec.model_id %}{{ ui.verdict_icon("nice") }} {{ rec.headline }}{% else %}<span class="muted">{{ w.no_recommendation }}</span>{% endif %}</td>
+        <td class="small">{{ m.note or "" }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No runs yet. <a href="/runs/new">Start one</a>.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}New run{% endblock %}
+{% block content %}
+<section class="page-head">
+  {{ festive.scene("santa") }}
+  <p class="eyebrow">Runs</p>
+  <h1>New run</h1>
+  <p class="lede">Each model you pick answers all {{ cases|length }} cases. This calls your Foundry deployments and costs money, so check the estimate first.</p>
+</section>
+{% if error %}<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div>{{ error }}</div></div>{% endif %}
+{% if active_run %}<div class="notice notice-info" role="status">{{ ui.icon("info") }}<div>A run is already in progress. <a href="/runs/{{ active_run }}/live">Watch it</a>. You can start another when it finishes.</div></div>{% endif %}
+
+<form method="post" action="/runs" class="run-form" id="run-form"
+      hx-post="/runs/estimate" hx-trigger="load, change, input delay:400ms" hx-target="#estimate" hx-swap="innerHTML">
+  <div class="grid-2">
+    <section class="card">
+      <h2>Models</h2>
+      <fieldset class="checklist">
+        <legend class="sr-only">Models to compare</legend>
+        {% for m in config.models %}
+        <label class="check-row">
+          <input type="checkbox" name="model_{{ m.id }}" value="1" checked>
+          <span><strong>{{ m.label }}</strong> <code>{{ m.deployment }}</code><br>
+            <span class="small muted">{{ m.input_per_million|price }} input, {{ m.output_per_million|price }} output per million tokens</span></span>
+        </label>
+        {% endfor %}
+      </fieldset>
+    </section>
+    <section class="card">
+      <h2>Settings</h2>
+      <label class="field">{{ w.reps }}
+        <input type="number" name="repetitions" min="1" max="10" value="{{ task.gate.repetitions }}">
+        <span class="hint">How many times each model answers each case. A case is {{ w.nice }} only if every repetition passes.</span>
+      </label>
+      <label class="field">Budget for this run (USD)
+        <input type="number" name="budget" min="0.01" step="0.01" value="{{ '%.2f'|format(config.budget_usd) }}">
+        <span class="hint">The run stops when it reaches this amount. Calls already in progress still finish, so it can go slightly over.</span>
+      </label>
+      <label class="check-row"><input type="checkbox" name="use_cache" value="1" checked><span>Reuse saved replies <span class="small muted">(free, if nothing has changed)</span></span></label>
+      <label class="check-row"><input type="checkbox" name="judge_enabled" value="1" {% if config.judge and task.judge_checks() %}checked{% else %}disabled{% endif %}>
+        <span>Use the {{ w.judge }}{% if config.judge %} <span class="small muted">({{ config.get(config.judge.model).label }})</span>{% else %} <span class="small muted">(none configured)</span>{% endif %}</span></label>
+      <label class="field">Note (optional) <input type="text" name="note" maxlength="200" placeholder="What changed since the last run?"></label>
+    </section>
+  </div>
+  <section class="card" aria-live="polite">
+    <h2>Estimated cost</h2>
+    <div id="estimate"><p class="muted">Calculating…</p></div>
+    <div class="actions">
+      <button class="btn btn-primary btn-big" type="submit" {% if active_run %}disabled{% endif %}>{{ w.run }}</button>
+    </div>
+  </section>
+</form>
+{% endblock %}

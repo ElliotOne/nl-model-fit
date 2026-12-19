@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Decision {{ run_id }}{% endblock %}
+{% block content %}
+{% include "partials/run_tabs.html" %}
+{% if saved %}<div class="notice notice-ok" role="status">{{ ui.icon("check") }}<div>Saved <code>modelfit.gate.json</code> in your workspace folder. Commit it with your code.</div></div>{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>CI gate</h2>
+    <p>The gate file records the approved deployment, and the prompt, checks and cases it was approved for. Commit it with your code. In CI, <code>model-fit check</code> then fails the build if any of them change, until you run Model Fit again.</p>
+    {% if gate and gate_saved %}
+    <p class="gate-line gate-{{ gate.status }}">{{ ui.icon("check" if gate.status == "pass" else ("repeat" if gate.status == "stale" else "cross")) }}<span><strong>{{ {"pass": "Approved", "fail": "Not approved", "stale": "Out of date"}[gate.status] }}.</strong> {{ gate.messages[0] }}</span></p>
+    {% endif %}
+    {% if gate_run and gate_run != run_id %}<p class="small muted">The current gate file comes from run <a href="/runs/{{ gate_run }}">{{ gate_run }}</a>.</p>{% endif %}
+    <form method="post" action="/runs/{{ run_id }}/gate">
+      <button class="btn btn-primary" type="submit">Save the gate file from this run</button>
+    </form>
+    <h3>In your pipeline</h3>
+    <pre class="code">model-fit check path/to/workspace --deployment "$MODEL_DEPLOYMENT"
+# exit 0: approved · 1: not approved, or a different deployment · 2: something changed, run again</pre>
+  </section>
+  <section class="card">
+    <h2>Downloads</h2>
+    <ul class="plain downloads">
+      <li><a class="btn" href="/runs/{{ run_id }}/decision.md">Decision record (Markdown)</a></li>
+      <li><a class="btn" href="/runs/{{ run_id }}/calls.jsonl">Every call (JSONL)</a></li>
+    </ul>
+    <p class="small muted">The same data is in your workspace, in <code>runs/{{ run_id }}/</code>.</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Decision record</h2>
+  <p class="muted">Markdown you can paste into a pull request or a design review. Add an owner before you share it.</p>
+  <pre class="code wrap-text">{{ markdown }}</pre>
+</section>
+{% endblock %}

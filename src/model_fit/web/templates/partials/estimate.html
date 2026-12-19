@@ -1,0 +1,20 @@
+{% import "macros.html" as ui with context %}
+{% if error %}
+<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div>{{ error }}</div></div>
+{% else %}
+<table class="data compact">
+  <thead><tr><th scope="col">Model</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Saved replies</th><th scope="col" class="num">Cost per call</th><th scope="col" class="num">Estimated cost</th><th scope="col">Based on</th></tr></thead>
+  <tbody>
+  {% for m in estimate.models %}
+    <tr><td>{{ m.label }}</td><td class="num">{{ m.calls }}</td><td class="num">{{ m.cached }}</td><td class="num">{{ m.cost_per_call|money }}</td><td class="num">{{ m.cost|money }}</td><td class="small muted">{{ m.basis }}</td></tr>
+  {% endfor %}
+  {% if estimate.judge_calls %}
+    <tr><td>{{ w.judge }}</td><td class="num">up to {{ estimate.judge_calls }}</td><td class="num">—</td><td class="num">{{ (estimate.judge_cost / estimate.judge_calls)|money }}</td><td class="num">{{ estimate.judge_cost|money }}</td><td class="small muted">{{ estimate.judge_basis }}</td></tr>
+  {% endif %}
+  </tbody>
+  <tfoot><tr><th scope="row">Total</th><td class="num">{% if estimate.judge_calls %}up to {% endif %}{{ estimate.calls + estimate.judge_calls }}</td><td></td><td></td><td class="num"><strong>{{ estimate.total|money }}</strong></td><td class="small">Budget {{ estimate.budget|money }}</td></tr></tfoot>
+</table>
+{% if estimate.over_budget %}
+<div class="notice notice-warn" role="status">{{ ui.icon("warn") }}<div>The estimate is over the budget. The run will stop when the budget is reached, and any model it has not finished cannot be recommended.</div></div>
+{% endif %}
+{% endif %}

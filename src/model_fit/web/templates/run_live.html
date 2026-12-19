@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Run in progress{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Run {{ run_id }}</p>
+  <h1>{{ "Checking the list" if theme == "christmas" else "Running" }}</h1>
+  <p class="lede">The results open on their own when the run finishes.</p>
+</section>
+<section class="card">
+  <div id="progress" hx-get="/runs/{{ run_id }}/progress" hx-trigger="every 1s" hx-swap="innerHTML">
+    {% include "partials/progress.html" %}
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" hx-post="/runs/{{ run_id }}/stop" hx-swap="none" hx-confirm="Stop the run? Calls already sent will finish and be recorded.">Stop the run</button>
+    <noscript><a class="btn" href="/runs/{{ run_id }}">See results so far</a></noscript>
+  </div>
+</section>
+{% endblock %}

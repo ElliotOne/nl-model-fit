@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% block title %}Models{% endblock %}
+{% block content %}
+<section class="page-head">
+  {{ festive.scene("reindeer") }}
+  <p class="eyebrow">Models</p>
+  <h1>{{ config.models|length }} deployments in {{ config.provider.name }}</h1>
+  <p class="lede">The models to compare, with list prices in US dollars per million tokens. Model Fit multiplies the tokens each call uses by these prices.</p>
+</section>
+{% if saved %}<div class="notice notice-ok" role="status">{{ ui.icon("check") }}<div>Saved <code>models.json</code>.</div></div>{% endif %}
+
+<section class="card">
+  <ul class="facts">
+    <li><span>Endpoint</span><strong><code>{{ config.provider.endpoint }}</code>{% if overridden %} <span class="badge">set by MODELFIT_FOUNDRY_ENDPOINT</span>{% endif %}</strong></li>
+    <li><span>Authentication</span><strong>{% if config.provider.auth == "entra" %}Microsoft Entra ID (az login or managed identity){% else %}API key from <code>{{ config.provider.api_key_env }}</code>{% endif %}</strong></li>
+    <li><span>Retries</span><strong>Up to {{ config.provider.max_retries }} per call</strong></li>
+    <li><span>Default budget per run</span><strong>{{ config.budget_usd|money }}</strong></li>
+    <li><span>Prices checked</span><strong>{{ config.prices_checked or "Not recorded" }}</strong></li>
+  </ul>
+</section>
+
+<section class="card card-flush">
+  <table class="data">
+    <thead><tr>
+      <th scope="col">Model</th><th scope="col">Deployment</th>
+      <th scope="col" class="num">Input</th><th scope="col" class="num">Cached input</th><th scope="col" class="num">Output</th>
+      <th scope="col">Settings</th><th scope="col">Connection</th>
+    </tr></thead>
+    <tbody>
+    {% for m in config.models %}
+      <tr>
+        <td><strong>{{ m.label }}</strong>{% if config.judge and config.judge.model == m.id %} <span class="badge badge-judge">{{ w.judge }}</span>{% endif %}
+          {% if m.price_source %}<br><a class="small" href="{{ m.price_source }}" rel="noreferrer noopener" target="_blank">Price source</a>{% endif %}</td>
+        <td><code>{{ m.deployment }}</code></td>
+        <td class="num">{{ m.input_per_million|price }}</td>
+        <td class="num">{{ m.cached_input_per_million|price if m.cached_input_per_million is not none else "—" }}</td>
+        <td class="num">{{ m.output_per_million|price }}</td>
+        <td class="small">{% if m.reasoning_effort %}{{ m.reasoning_effort|capitalize }} reasoning, {% endif %}{{ m.concurrency }} calls at a time</td>
+        <td>
+          <span id="ping-{{ m.id }}" class="ping" aria-live="polite"></span>
+          <button class="btn btn-small" hx-post="/models/{{ m.id }}/ping" hx-target="#ping-{{ m.id }}" hx-disabled-elt="this">Test</button>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Edit models.json</h2>
+  <p class="muted">Do not put an API key in this file. To sign in with a key, set it in the <code>{{ config.provider.api_key_env }}</code> environment variable.</p>
+  {% if error %}<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div>{{ error }}</div></div>{% endif %}
+  <form method="post" action="/models">
+    <label class="sr-only" for="models-body">models.json</label>
+    <textarea id="models-body" name="body" class="editor" rows="22" spellcheck="false">{{ raw }}</textarea>
+    <div class="actions"><button class="btn btn-primary" type="submit">Save</button></div>
+  </form>
+</section>
+{% endblock %}

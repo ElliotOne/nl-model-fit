@@ -1,0 +1,33 @@
+{% import "macros.html" as ui with context %}
+{% import "festive.html" as festive with context %}
+{% set pct_done = (p.done / p.total) if p.total else 0 %}
+{% set pct_budget = (p.spend_usd / p.budget_usd) if p.budget_usd else 0 %}
+{% if error %}
+<div class="notice notice-error" role="alert">{{ ui.icon("warn") }}<div><strong>The run failed.</strong> {{ error }} What was recorded before the failure is kept: <a href="/runs/{{ run_id }}">see it</a>.</div></div>
+{% endif %}
+{{ festive.sleigh_track(pct_done) }}
+<div class="meters">
+  <div class="meter-row">
+    <div class="meter-head"><span>Calls</span><strong>{{ p.done }} of {{ p.total }}</strong></div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{ p.total }}" aria-valuenow="{{ p.done }}" aria-label="Calls finished"><span style="width: {{ '%.1f'|format(pct_done * 100) }}%"></span></div>
+  </div>
+  <div class="meter-row">
+    <div class="meter-head"><span>Spend</span><strong>{{ p.spend_usd|money }} of {{ p.budget_usd|money }}</strong></div>
+    <div class="meter meter-budget{{ ' meter-high' if pct_budget > 0.8 }}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (pct_budget * 100)|round|int }}" aria-label="Budget used"><span style="width: {{ '%.1f'|format([pct_budget, 1]|min * 100) }}%"></span></div>
+  </div>
+</div>
+<ul class="facts facts-inline">
+  <li><span>Judged</span><strong>{{ p.judged }}</strong></li>
+  <li><span>Saved replies used</span><strong>{{ p.cache_hits }}</strong></li>
+  <li><span>Failed</span><strong>{{ p.errors }}</strong></li>
+  <li><span>Blocked by content filter</span><strong>{{ p.blocked }}</strong></li>
+  <li><span>Skipped</span><strong>{{ p.skipped }}</strong></li>
+  <li><span>Status</span><strong>{{ p.status|replace("_", " ")|capitalize }}</strong></li>
+</ul>
+{% if p.per_model %}
+<table class="data compact">
+  <thead><tr><th scope="col">Model</th><th scope="col" class="num">Calls done</th></tr></thead>
+  <tbody>{% for model_id, n in p.per_model.items() %}<tr><td><code>{{ model_id }}</code></td><td class="num">{{ n }} of {{ (p.total / p.per_model|length)|int }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% if p.message %}<p class="muted" role="status">{{ p.message }}</p>{% endif %}

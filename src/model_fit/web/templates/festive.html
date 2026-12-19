@@ -1,0 +1,149 @@
+{# Christmas artwork, drawn as inline SVG. It is decoration only: hidden from screen readers,
+   never carries information, and not rendered at all in plain mode. #}
+
+{% macro santa() %}
+<svg viewBox="0 0 200 190" focusable="false">
+  <path d="M34 190C34 146 64 124 104 124s70 22 70 66z" fill="#c8333b"/>
+  <path d="M95 136h18v54H95z" fill="#fff"/>
+  <path d="M60 80c-6 44 16 76 44 76s50-32 44-76z" fill="#fff"/>
+  <circle cx="66" cy="112" r="11" fill="#fff"/><circle cx="142" cy="112" r="11" fill="#fff"/>
+  <circle cx="76" cy="133" r="12" fill="#fff"/><circle cx="132" cy="133" r="12" fill="#fff"/><circle cx="104" cy="146" r="14" fill="#fff"/>
+  <ellipse cx="104" cy="86" rx="35" ry="26" fill="#f2c6a0"/>
+  <circle cx="80" cy="95" r="6" fill="#e99a86" opacity=".7"/><circle cx="128" cy="95" r="6" fill="#e99a86" opacity=".7"/>
+  <circle cx="91" cy="84" r="3.4" fill="#2b2320"/><circle cx="117" cy="84" r="3.4" fill="#2b2320"/>
+  <path d="M96 117q8 7 16 0" fill="none" stroke="#a8433d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 103c-8-6-24-2-28 9 10 4 22 2 28-5 6 7 18 9 28 5-4-11-20-15-28-9z" fill="#f3f1ec" stroke="#dcd8cf"/>
+  <circle cx="104" cy="96" r="6.5" fill="#e28d78"/>
+  <path d="M68 62c2-36 30-52 58-46 26 6 40 26 42 50-12-14-22-16-28-12v8z" fill="#c8333b"/>
+  <circle cx="169" cy="70" r="10" fill="#fff"/>
+  <rect x="60" y="56" width="88" height="18" rx="9" fill="#fff"/>
+  <g transform="rotate(-8 34 130)">
+    <rect x="8" y="92" width="50" height="78" rx="4" fill="#fbf3dd"/>
+    <path d="M5 92h56" stroke="#d9c79a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M15 108l4 4 6-8M15 126l4 4 6-8" fill="none" stroke="#1f7a45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 142l7 7m0-7l-7 7" stroke="#c8333b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M31 109h19M31 127h15M31 146h18" stroke="#b7a679" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M44 182c-6-10-4-20 6-24l26 14-8 18H50z" fill="#b02a32"/>
+  <circle cx="52" cy="160" r="11" fill="#1f5c43"/>
+</svg>
+{% endmacro %}
+
+{% macro elf() %}
+<svg viewBox="0 0 160 150" focusable="false">
+  <path d="M34 150c0-28 18-42 44-42s44 14 44 42z" fill="#2f8a57"/>
+  <path d="M50 112l10 12 9-9 9 12 9-12 9 9 10-12-14-8H64z" fill="#c8333b"/>
+  <path d="M46 76C30 66 18 66 12 60c2 18 16 32 36 32zM110 76c16-10 28-10 34-16-2 18-16 32-36 32z" fill="#e5b088"/>
+  <ellipse cx="78" cy="80" rx="35" ry="31" fill="#f2c6a0"/>
+  <circle cx="56" cy="90" r="6" fill="#e99a86" opacity=".7"/><circle cx="100" cy="90" r="6" fill="#e99a86" opacity=".7"/>
+  <circle cx="66" cy="78" r="3.6" fill="#2b2320"/><circle cx="91" cy="78" r="3.6" fill="#2b2320"/>
+  <path d="M68 95q10 9 20 0" fill="none" stroke="#a8433d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="87" r="4" fill="#e5a284"/>
+  <path d="M42 58C46 30 64 12 98 6c-2 8 0 12 4 16 8 10 12 22 13 36z" fill="#2f8a57"/>
+  <circle cx="99" cy="8" r="7" fill="#e5ad2e"/>
+  <path d="M38 60l9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 8-6v12q-41 12-80 0z" fill="#c8333b"/>
+  <path d="M118 124l-8 16" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="127" cy="105" r="18" fill="#d8ecf7" fill-opacity=".75" stroke="#e5ad2e" stroke-width="5"/>
+  <path d="M117 101q4-8 12-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="111" cy="138" r="9" fill="#f2c6a0"/>
+</svg>
+{% endmacro %}
+
+{% macro reindeer() %}
+<svg viewBox="0 0 160 150" focusable="false">
+  <path d="M60 50C50 40 48 26 50 8M51 30C42 28 36 22 34 12M56 42c-10 0-18-4-22-12M100 50c10-10 12-24 10-42M109 30c9-2 15-8 17-18M104 42c10 0 18-4 22-12" fill="none" stroke="#b98a4e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46 62c-16-8-28-4-32 2 6 10 20 14 34 10zM114 62c16-8 28-4 32 2-6 10-20 14-34 10z" fill="#8a5a36"/>
+  <path d="M52 150c0-22 10-34 28-34s28 12 28 34z" fill="#8a5a36"/>
+  <path d="M80 42c24 0 36 16 35 36-1 14-8 20-10 32-2 10-12 16-25 16s-23-6-25-16c-2-12-9-18-10-32-1-20 11-36 35-36z" fill="#a06b40"/>
+  <ellipse cx="80" cy="106" rx="23" ry="18" fill="#d9b48a"/>
+  <circle cx="65" cy="76" r="4.5" fill="#2b2320"/><circle cx="95" cy="76" r="4.5" fill="#2b2320"/>
+  <circle cx="66.500" cy="74.500" r="1.500" fill="#fff"/><circle cx="96.500" cy="74.500" r="1.500" fill="#fff"/>
+  <path d="M72 115q8 6 16 0" fill="none" stroke="#6b4325" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="80" cy="97" r="10" fill="#d6323b"/><circle cx="76.500" cy="93" r="3" fill="#fff" opacity=".8"/>
+  <path d="M53 128q27 16 54 0v10q-27 16-54 0z" fill="#c8333b"/><circle cx="80" cy="144" r="6" fill="#e5ad2e"/>
+</svg>
+{% endmacro %}
+
+{% macro gifts() %}
+<svg viewBox="0 0 170 130" focusable="false">
+  <rect x="14" y="62" width="70" height="66" rx="4" fill="#c8333b"/><rect x="9" y="52" width="80" height="18" rx="4" fill="#b02a32"/>
+  <path d="M42 52h14v76H42z" fill="#f3d27a"/>
+  <path d="M49 52C30 50 22 36 32 30s16 10 17 22c1-12 7-28 17-22s2 20-17 22z" fill="none" stroke="#e5ad2e" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="92" y="82" width="62" height="46" rx="4" fill="#2f8a57"/><rect x="88" y="73" width="70" height="15" rx="4" fill="#25734a"/>
+  <path d="M117 73h12v55h-12z" fill="#fff"/>
+  <path d="M123 73c-15-2-21-12-13-17s12 8 13 17c1-9 5-22 13-17s2 15-13 17z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M123 73c-15-2-21-12-13-17s12 8 13 17c1-9 5-22 13-17s2 15-13 17z" fill="none" stroke="#c9d6cf" stroke-width="1"/>
+</svg>
+{% endmacro %}
+
+{% macro tree() %}
+<svg viewBox="0 0 120 150" focusable="false">
+  <path d="M52 124h16v22H52z" fill="#8a5a36"/>
+  <path d="M60 64l46 62q-46 12-92 0z" fill="#1f6f43"/><path d="M60 40l36 50q-36 12-72 0z" fill="#2a8453"/><path d="M60 16l26 40q-26 10-52 0z" fill="#359a64"/>
+  <path d="M36 60q26 14 46-4M26 94q36 14 66-6M20 124q44 10 78-8" fill="none" stroke="#f3d27a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="4.500" fill="#c8333b"/><circle cx="72" cy="78" r="5" fill="#c8333b"/><circle cx="42" cy="84" r="5" fill="#e5ad2e"/><circle cx="84" cy="112" r="5" fill="#e5ad2e"/><circle cx="54" cy="114" r="5" fill="#c8333b"/>
+  <path d="M60 3l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#e5ad2e"/>
+</svg>
+{% endmacro %}
+
+{% macro snowman() %}
+<svg viewBox="0 0 150 160" focusable="false">
+  <path d="M40 100L14 80m8 6l-2-12M110 100l26-20m-8 6l2-12" stroke="#8a5a36" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="75" cy="120" r="39" fill="#f4f8fb" stroke="#c9d8e3" stroke-width="2"/><circle cx="75" cy="62" r="28" fill="#f4f8fb" stroke="#c9d8e3" stroke-width="2"/>
+  <path d="M49 80q26 14 52 0v10q-26 14-52 0z" fill="#c8333b"/><path d="M90 90l8 28-13 2-5-27z" fill="#b02a32"/>
+  <circle cx="66" cy="57" r="3.500" fill="#2b2320"/><circle cx="86" cy="57" r="3.500" fill="#2b2320"/><path d="M75 63l24 6-24 4z" fill="#ee8b34"/>
+  <circle cx="72" cy="114" r="3.500" fill="#2b2320"/><circle cx="72" cy="132" r="3.500" fill="#2b2320"/>
+  <path d="M54 8h42v28H54z" fill="#2b333b"/><path d="M54 26h42v8H54z" fill="#c8333b"/><path d="M42 37h66" stroke="#2b333b" stroke-width="7" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
+{% macro sleigh() %}
+<svg viewBox="0 0 250 80" focusable="false">
+  <path d="M78 42Q130 30 196 36" fill="none" stroke="#e5ad2e" stroke-width="2"/>
+  {% for x in (112, 172) %}
+  <g transform="translate({{ x }} 14)">
+    <path d="M10 34L2 50M18 34l2 17M34 33l10 13M40 31l14 8" stroke="#8a5a36" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="26" cy="28" rx="20" ry="9.500" fill="#a06b40"/><path d="M38 26L46 10l9 4-9 18z" fill="#a06b40"/><ellipse cx="54" cy="12" rx="9" ry="5.500" fill="#a06b40"/>
+    <path d="M47 7C42 2 42-4 43-9M43-2l-7-3M50 6c0-5 2-9 6-13M52 0l7 0" fill="none" stroke="#c99a5c" stroke-width="2.500" stroke-linecap="round"/>
+    <circle cx="62" cy="12" r="{{ 3.5 if x == 172 else 2.2 }}" fill="{{ '#e8414a' if x == 172 else '#4a2f1c' }}"/><circle cx="54" cy="10.500" r="1.300" fill="#2b2320"/><path d="M5 24l-6-4" stroke="#f1e2cc" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  {% endfor %}
+  <path d="M8 26c-4 22 4 34 20 34h38c12 0 16-10 16-22-8 6-18 6-26 2-10-6-24-2-30-14-4-7-14-8-18 0z" fill="#c8333b"/>
+  <path d="M10 70h66c10 0 14-6 12-13M28 60v10M62 60v10" fill="none" stroke="#e5ad2e" stroke-width="3.500" stroke-linecap="round"/>
+  <path d="M10 34C2 20 8 8 20 8s18 10 14 26z" fill="#8a5a36"/><path d="M14 12q7 5 13 0" stroke="#e5ad2e" stroke-width="3" fill="none"/>
+  <path d="M42 42c0-14 6-19 13-19s13 5 13 19z" fill="#d6404a"/><path d="M62 32l14 6" stroke="#d6404a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="56" cy="18" r="8" fill="#f2c6a0"/><path d="M48 19c0 12 5 15 9 15s8-4 8-13c-5 4-12 3-17-2z" fill="#fff"/>
+  <path d="M47 14c1-11 12-13 17-5l-1 5z" fill="#c8333b"/><circle cx="47" cy="11" r="3" fill="#fff"/><path d="M47 14.500h17" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
+{# One picture beside a page heading or inside a banner. #}
+{% macro scene(name, place="head") %}
+{% if theme == "christmas" %}
+<div class="festive festive-{{ place }} festive-{{ name }}" aria-hidden="true">
+  {%- if name == "santa" %}{{ santa() }}
+  {%- elif name == "elf" %}{{ elf() }}
+  {%- elif name == "reindeer" %}{{ reindeer() }}
+  {%- elif name == "gifts" %}{{ gifts() }}
+  {%- elif name == "tree" %}{{ tree() }}
+  {%- elif name == "snowman" %}{{ snowman() }}
+  {%- elif name == "sleigh" %}{{ sleigh() }}
+  {%- endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# The sleigh flies along the progress of a run. The number is in the meter below it. #}
+{% macro sleigh_track(done) %}
+{% if theme == "christmas" %}
+<div class="festive sleigh-track" aria-hidden="true"><div class="sleigh-run"><div style="left: {{ '%.1f'|format([[done, 0]|max, 1]|min * 100) }}%">{{ sleigh() }}</div></div></div>
+{% endif %}
+{% endmacro %}
+
+{% macro footer_scene() %}
+{% if theme == "christmas" %}
+<div class="festive footer-scene" aria-hidden="true">
+  <div class="wrap footer-cast">{{ tree() }}{{ snowman() }}{{ gifts() }}<span class="footer-gap"></span>{{ elf() }}{{ reindeer() }}{{ tree() }}</div>
+</div>
+{% endif %}
+{% endmacro %}

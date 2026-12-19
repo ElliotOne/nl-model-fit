@@ -1,0 +1,77 @@
+{
+  "provider": {
+    "name": "Microsoft Foundry",
+    "endpoint": "https://YOUR-RESOURCE.services.ai.azure.com/openai/v1/",
+    "auth": "entra",
+    "api_key_env": "MODELFIT_FOUNDRY_API_KEY",
+    "timeout_seconds": 120,
+    "max_retries": 4
+  },
+  "prices_checked": "2026-12-18, Global Standard list prices in USD",
+  "models": [
+    {
+      "id": "gpt-6-astra",
+      "label": "GPT-6 Astra",
+      "deployment": "gpt-6-astra",
+      "input_per_million": 10.0,
+      "cached_input_per_million": 1.0,
+      "output_per_million": 50.0,
+      "price_source": "https://azure.microsoft.com/en-us/blog/gpt-6-astra-sol-and-luna-for-production-agents-in-microsoft-foundry/",
+      "reasoning_effort": "medium",
+      "concurrency": 4,
+      "max_output_tokens": 4000
+    },
+    {
+      "id": "gpt-6-sol",
+      "label": "GPT-6 Sol",
+      "deployment": "gpt-6-sol",
+      "input_per_million": 2.0,
+      "cached_input_per_million": 0.2,
+      "output_per_million": 10.0,
+      "price_source": "https://azure.microsoft.com/en-us/blog/gpt-6-astra-sol-and-luna-for-production-agents-in-microsoft-foundry/",
+      "reasoning_effort": "medium",
+      "concurrency": 4,
+      "max_output_tokens": 4000
+    },
+    {
+      "id": "gpt-6-luna",
+      "label": "GPT-6 Luna",
+      "deployment": "gpt-6-luna",
+      "input_per_million": 0.1,
+      "cached_input_per_million": 0.01,
+      "output_per_million": 0.5,
+      "price_source": "https://azure.microsoft.com/en-us/blog/gpt-6-astra-sol-and-luna-for-production-agents-in-microsoft-foundry/",
+      "reasoning_effort": "medium",
+      "concurrency": 4,
+      "max_output_tokens": 4000
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "label": "GPT-5.4 mini",
+      "deployment": "gpt-5.4-mini",
+      "input_per_million": 0.75,
+      "cached_input_per_million": 0.075,
+      "output_per_million": 4.5,
+      "price_source": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/introducing-openai-s-gpt-5-4-mini-and-gpt-5-4-nano-for-low/ba-p/4500569",
+      "reasoning_effort": "medium",
+      "concurrency": 4,
+      "max_output_tokens": 4000
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "label": "GPT-5.4 nano",
+      "deployment": "gpt-5.4-nano",
+      "input_per_million": 0.2,
+      "cached_input_per_million": 0.02,
+      "output_per_million": 1.25,
+      "price_source": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/introducing-openai-s-gpt-5-4-mini-and-gpt-5-4-nano-for-low/ba-p/4500569",
+      "reasoning_effort": "medium",
+      "concurrency": 4,
+      "max_output_tokens": 4000
+    }
+  ],
+  "judge": {
+    "model": "gpt-6-sol"
+  },
+  "budget_usd": 15
+}

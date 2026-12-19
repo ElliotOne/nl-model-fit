@@ -1,0 +1,69 @@
+{% macro icon(name) -%}
+<svg class="icon icon-{{ name }}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+{%- if name == "star" -%}
+<path class="fill" d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.5l-4.2 2.3 1-4.6L1.3 6l4.7-.5z"/>
+{%- elif name == "check" -%}
+<path d="M3 8.6l3.1 3.1L13 4.6"/>
+{%- elif name == "cross" -%}
+<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>
+{%- elif name == "repeat" -%}
+<path d="M2.8 7.2a5.2 5.2 0 0 1 9.4-2.6M13.2 8.8a5.2 5.2 0 0 1-9.4 2.6"/><path d="M12.6 1.8v3h-3M3.4 14.2v-3h3"/>
+{%- elif name == "snow" -%}
+<path d="M8 1.3v13.4M2.2 4.6l11.6 6.8M2.2 11.4l11.6-6.8M6.3 2.4L8 4l1.7-1.6M6.3 13.6L8 12l1.7 1.6"/>
+{%- elif name == "warn" -%}
+<path d="M8 2.2L14.6 13.8H1.4z"/><path d="M8 6.6v3.4M8 11.9v.2"/>
+{%- elif name == "dash" -%}
+<path d="M4 8h8"/>
+{%- elif name == "info" -%}
+<circle cx="8" cy="8" r="6.4"/><path d="M8 7.4v4M8 4.8v.2"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro verdict_icon(v) -%}
+{%- if v == "nice" -%}{{ icon("star" if theme == "christmas" else "check") }}
+{%- elif v == "naughty" -%}{{ icon("cross") }}
+{%- elif v == "checked_twice" -%}{{ icon("repeat") }}
+{%- else -%}{{ icon("snow" if theme == "christmas" else "warn") }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro verdict(v, compact=False) -%}
+<span class="verdict v-{{ v }}{% if compact %} compact{% endif %}" title="{% if v == 'checked_twice' %}{{ w.checked_twice_help }}{% elif v == 'error' %}{{ w.error_help }}{% else %}{{ vw(v) }}{% endif %}">{{ verdict_icon(v) }}<span class="verdict-word">{{ vw(v) }}</span></span>
+{%- endmacro %}
+
+{% macro check_status(status) -%}
+{%- if status == "pass" -%}<span class="cs cs-pass">{{ icon("check") }}<span>Pass</span></span>
+{%- elif status == "fail" -%}<span class="cs cs-fail">{{ icon("cross") }}<span>Fail</span></span>
+{%- elif status == "advisory_pass" -%}<span class="cs cs-advisory">{{ icon("check") }}<span>Advisory: pass</span></span>
+{%- elif status == "advisory_fail" -%}<span class="cs cs-advisory">{{ icon("cross") }}<span>Advisory: fail</span></span>
+{%- elif status == "not_applicable" -%}<span class="cs cs-na">{{ icon("dash") }}<span>Not applicable</span></span>
+{%- elif status == "not_evaluated" -%}<span class="cs cs-na">{{ icon("dash") }}<span>Not checked</span></span>
+{%- else -%}<span class="cs cs-na">{{ icon("info") }}<span>Pending</span></span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro rule_row(rule) -%}
+<li class="rule {{ 'rule-pass' if rule.passed else 'rule-fail' }}">
+  {{ icon("check" if rule.passed else "cross") }}
+  <span class="rule-name">{{ rule.rule }}</span>
+  <span class="rule-detail">{{ rule.detail }}</span>
+</li>
+{%- endmacro %}
+
+{% macro counts_bar(s) -%}
+{%- set total = s.cases if s.cases else 1 -%}
+<div class="segbar" role="img" aria-label="{{ s.nice }} {{ vw('nice') }}, {{ s.naughty }} {{ vw('naughty') }}, {{ s.checked_twice }} {{ vw('checked_twice') }}, {{ s.error_cases }} {{ vw('error') }} of {{ s.cases }} cases">
+  {%- for key, n in [("nice", s.nice), ("naughty", s.naughty), ("checked_twice", s.checked_twice), ("error", s.error_cases)] -%}
+  {%- if n -%}<span class="seg seg-{{ key }}" style="flex-grow: {{ n }}"></span>{%- endif -%}
+  {%- endfor -%}
+</div>
+{%- endmacro %}
+
+{# One case input, shown in full: short text inline, longer text with its line breaks, JSON pretty-printed. #}
+{% macro input_value(value) -%}
+{%- set view = value|input_view -%}
+{%- if view.kind == "short" %}<p class="value-inline">{{ view.text }}</p>
+{%- elif view.kind == "text" %}<div class="value-text">{{ view.text }}</div>
+{%- else %}<pre class="code">{{ view.text }}</pre>{% endif -%}
+{%- endmacro %}

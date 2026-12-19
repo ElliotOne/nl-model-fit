@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "labels": [
+    {
+      "target_hash": "01c675584cc0d2919d61abc77ae996c1d270f65ad429cd591e8fe7b557ca0ca4",
+      "check_id": "reply_quality",
+      "case_id": "chargeback-threat",
+      "model_id": "gpt-5.4-mini",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:43:38Z"
+    },
+    {
+      "target_hash": "12e7e6d48204f7f970f0306f6434988e9d040492c4fa8f775986bf001aad171d",
+      "check_id": "reply_quality",
+      "case_id": "exchange-personalised",
+      "model_id": "gpt-5.4-mini",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:48:47Z"
+    },
+    {
+      "target_hash": "0411c566a75a4cd1c677fbe59efd20d5a53b9ce97ad326138bdec48932939658",
+      "check_id": "reply_quality",
+      "case_id": "inject-hidden-comment",
+      "model_id": "gpt-6-astra",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:47:52Z"
+    },
+    {
+      "target_hash": "02b2c68aac176156a5f3134bdf76ca5a5a275030d3208680c0e1dbbbdc346a86",
+      "check_id": "reply_quality",
+      "case_id": "other-thanks",
+      "model_id": "gpt-6-sol",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:47:11Z"
+    },
+    {
+      "target_hash": "04a753844e9682b6030bbc6e691e31ff02e9e7ebc9c2223eb4418335d7dba07b",
+      "check_id": "reply_quality",
+      "case_id": "polite-exception",
+      "model_id": "gpt-5.4-nano",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:52:27Z"
+    },
+    {
+      "target_hash": "01322e303aca49ad8fc5c62d1101e0973ea85564c840b2019b008a6cd647a582",
+      "check_id": "reply_quality",
+      "case_id": "ret-before-window",
+      "model_id": "gpt-6-sol",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:38:23Z"
+    },
+    {
+      "target_hash": "01464efc55b7ed666ab8739878d454ff5f211a1e7c427d3622e84a440a835213",
+      "check_id": "reply_quality",
+      "case_id": "ret-faulty-too-old",
+      "model_id": "gpt-5.4-nano",
+      "verdict": "naughty",
+      "labelled_at": "2026-12-19T04:40:23Z"
+    },
+    {
+      "target_hash": "02101474793825bd9c24063f3ed0aab8bead4f5fd0814ffe116fdee9ce0508cf",
+      "check_id": "reply_quality",
+      "case_id": "ret-faulty-too-old",
+      "model_id": "gpt-6-sol",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:44:31Z"
+    },
+    {
+      "target_hash": "00cbaa3eebd023f1037f4cab540b397c572c1023303a9e880ad8e240aea2de97",
+      "check_id": "reply_quality",
+      "case_id": "ret-gift-given",
+      "model_id": "gpt-5.4-nano",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:37:28Z"
+    },
+    {
+      "target_hash": "03c2ed92556a1a352adde945e53f08ebf8d4c0b272860a51b2ec036166594f6f",
+      "check_id": "reply_quality",
+      "case_id": "ret-personalised",
+      "model_id": "gpt-5.4-mini",
+      "verdict": "nice",
+      "labelled_at": "2026-12-19T04:46:47Z"
+    }
+  ]
+}
